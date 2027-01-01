@@ -341,14 +341,42 @@
     frame=requestAnimationFrame(draw);
   }
   const island = $(".island");
-  function expand(delay=0) {
+  const shell = $(".shell");
+  function stopEntrance() {
+    for (const node of [island,shell,...timer.children]) {
+      node.getAnimations().forEach(animation => animation.cancel());
+    }
+  }
+  function enterCountdown() {
+    stopEntrance();
     if (reduced.matches) return;
-    island.getAnimations().forEach(animation => animation.cancel());
+    // Keep the glass rim round and the digits at their final width throughout.
+    const inset = 50*(1-shell.offsetHeight/island.offsetWidth);
+    shell.animate([
+      {inset:`0 ${inset}%`,transform:"scale(.34)",opacity:.35,easing:"cubic-bezier(.3,0,.6,1)"},
+      {inset:`0 ${inset-2}%`,transform:"scale(.81,.88)",opacity:1,offset:.19,
+        easing:"cubic-bezier(.26,.08,.18,1)"},
+      {inset:"0 -0.45%",transform:"scale(1,1.008)",opacity:1,offset:.79,easing:liquid},
+      {inset:"0 0%",transform:"scale(1)",opacity:1}
+    ],{duration:710});
+    // Animate the wrappers so the live DigitText transitions stay independent.
+    [...timer.children].forEach((node,i) => {
+      const separator=node.classList.contains("colon");
+      node.animate([
+        {opacity:0,transform:separator?"scale(.5)":"translateY(24%)",filter:"blur(5px)"},
+        {opacity:1,transform:separator?"scale(1)":"translateY(-1%)",filter:"blur(0)",offset:.8},
+        {opacity:1,transform:"none",filter:"blur(0)"}
+      ],{duration:420,delay:285+i*39,easing:"cubic-bezier(.22,.72,.26,1)",fill:"backwards"});
+    });
+  }
+  function expand() {
+    stopEntrance();
+    if (reduced.matches) return;
     island.animate([
       {transform:"scale(.66,.91)",opacity:0},
       {transform:"scale(1.018,1.01)",opacity:1,offset:.78},
       {transform:"scale(1)",opacity:1}
-    ],{duration:533,delay,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"});
+    ],{duration:533,easing:"cubic-bezier(.32,.72,0,1)",fill:"backwards"});
   }
   function celebrate() {expand();burst();pulse(2.5);}
   greeting.onclick = () => {
@@ -357,9 +385,10 @@
     status.textContent = "Repetición de los últimos diez segundos.";
     refresh();
     cancel.focus({preventScroll:true});
-    expand();
+    enterCountdown();
   };
   cancel.onclick = () => {
+    stopEntrance();
     replayUntil = 0;
     previous = null;
     refresh();
@@ -469,9 +498,10 @@
     if (document.hidden) {clearBurst(); clearTimeout(timeout);}
     else refresh();
   });
-  reduced.addEventListener("change",clearBurst);
+  reduced.addEventListener("change",() => {clearBurst();stopEntrance();});
   window.addEventListener("pageshow",refresh);
   selectZone("");
-  expand();
+  if (timer.hidden) expand();
+  else enterCountdown();
   arrival();
 })();
