@@ -28,9 +28,20 @@ def frame(n):
     path = (stroke-[62,80])*scale+[62,80]
     return crystal.render(None,path,radius,i)
 
+def preview(sheet):
+    small = Image.new("RGBA",(68*12,86*4))
+    for i in range(4):
+        for k in range(12):
+            n = round(k*47/11)
+            x,y = n%12*204,(i*4+n//12)*258
+            tile = sheet.crop((x,y,x+204,y+258))
+            small.paste(tile.resize((68,86),Image.Resampling.LANCZOS),(k*68,i*86))
+    small.save(crystal.out/"preview.webp",quality=72)
+
 if __name__ == "__main__":
     sheet = Image.new("RGBA",(204*12,258*16))
     with ProcessPoolExecutor(5) as pool:
         for n,im in enumerate(pool.map(frame,range(192))):
             sheet.paste(im,(204*(n%12),258*(n//12)))
     sheet.save(crystal.out/"formation.webp",quality=86,method=4)
+    preview(sheet)

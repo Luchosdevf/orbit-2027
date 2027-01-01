@@ -14,6 +14,6 @@ Desde este directorio, `python tools/standalone.py` genera `Orbit-2027.html` con
 
 Las imágenes ya están incluidas. Para regenerarlas, `tools/crystal.py`, `tools/formation.py` y `tools/horizon.py` necesitan Python, NumPy, SciPy y Pillow. La fuente es un subconjunto de Inter variable de Orbit, con su licencia en `assets/Inter-OFL.txt`.
 
-La entrada adapta la amortiguación, la deformación por velocidad y la onda de `OrbitEntrance.kt` a una caída vertical. `formation.webp` contiene 48 fotogramas por cifra con el relieve de cristal precalculado. Si la imagen tarda más de 1,2 s en cargar, se muestra directamente el año.
+La entrada adapta la amortiguación, la deformación por velocidad y la onda de `OrbitEntrance.kt` a una caída vertical. Las gotas se dibujan al instante. La web precarga `preview.webp` e incorpora los 48 fotogramas por cifra de `formation.webp` cuando están disponibles, sin reiniciar la animación.
 
 `python tools/test_web.py` comprueba el cambio de año, la repetición, los husos horarios y el ajuste en varias pantallas. Requiere Playwright para Python y su navegador Chromium.

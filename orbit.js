@@ -393,19 +393,16 @@
       frame:Math.round(47*clamp((t-.278-lag)/.209))
     };
   }
-  async function arrival() {
+  function arrival() {
     if (reduced.matches || !island.animate) return;
     const figures = $(".figures");
-    const sheet = new Image();
+    const sheet = new Image(), preview = new Image();
+    let quality = 0;
+    preview.src = $('link[as="image"]').href;
+    preview.decode().then(() => {quality=Math.max(quality,1);}).catch(()=>{});
+    sheet.fetchPriority = "low";
     sheet.src = "assets/formation.webp";
-    figures.style.visibility = "hidden";
-    // Never block the countdown waiting for the optional glass frames.
-    let limit;
-    try {
-      await Promise.race([sheet.decode(),new Promise(resolve => {limit=setTimeout(resolve,1200);})]);
-    } catch { return; }
-    finally {clearTimeout(limit); figures.style.visibility = "";}
-    if (!sheet.naturalWidth || reduced.matches || document.hidden) return;
+    sheet.decode().then(() => {quality=2;}).catch(()=>{});
     const layers = [...figures.querySelectorAll("img")].map((image,i) => {
       const layer = document.createElement("canvas");
       layer.width=204;
@@ -413,13 +410,23 @@
       layer.style.cssText=`left:${i*25}%;width:25%`;
       figures.append(layer);
       image.style.opacity="0";
-      return {image,layer,ctx:layer.getContext("2d"),last:-1};
+      const ctx=layer.getContext("2d");
+      // Draw the first drop synchronously, even before the first network image.
+      const glass=ctx.createLinearGradient(87,65,117,193);
+      ["#fff","#65666a","#eee","#222","#070708","#898a90","#fff"].forEach(
+        (color,k)=>glass.addColorStop(k/6,color));
+      ctx.fillStyle=glass;
+      ctx.beginPath();
+      ctx.arc(102,129,65,0,Math.PI*2);
+      ctx.fill();
+      return {image,layer,ctx,last:-1};
     });
-    const clock = figures.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1}],
-      {duration:4300*(.56-.135),easing:"cubic-bezier(.31,.16,.69,.84)"});
+    const start=.225;
+    const clock = figures.animate([{opacity:.85},{opacity:1,offset:.08},{opacity:1}],
+      {duration:4300*(.56-start),easing:"cubic-bezier(.31,.16,.69,.84)"});
     function draw() {
       const progress = clock.effect.getComputedTiming().progress ?? 1;
-      const t = .135+progress*(.56-.135);
+      const t = start+progress*(.56-start);
       if (reduced.matches || progress>=1) {
         clock.cancel();
         for (const {image,layer} of layers) {layer.remove(); image.style.opacity="";}
@@ -428,10 +435,23 @@
       layers.forEach((item,i) => {
         const {frame,transform,filter} = formation(t,i);
         const {ctx,layer,image} = item;
-        if (frame!==item.last) {
+        const key=quality*48+frame;
+        if (quality && key!==item.last) {
           ctx.clearRect(0,0,204,258);
-          ctx.drawImage(sheet,frame%12*204,(i*4+Math.floor(frame/12))*258,204,258,0,0,204,258);
-          item.last=frame;
+          if (quality===2) {
+            ctx.drawImage(sheet,frame%12*204,(i*4+Math.floor(frame/12))*258,204,258,0,0,204,258);
+          } else {
+            const index=frame*11/47;
+            const k=Math.floor(index);
+            ctx.globalCompositeOperation="lighter";
+            ctx.globalAlpha=1-(index-k);
+            ctx.drawImage(preview,k*68,i*86,68,86,0,0,204,258);
+            ctx.globalAlpha=index-k;
+            if (k<11) ctx.drawImage(preview,(k+1)*68,i*86,68,86,0,0,204,258);
+            ctx.globalAlpha=1;
+            ctx.globalCompositeOperation="source-over";
+          }
+          item.last=key;
         }
         layer.style.transform=transform;
         layer.style.filter=filter;
@@ -452,6 +472,6 @@
   reduced.addEventListener("change",clearBurst);
   window.addEventListener("pageshow",refresh);
   selectZone("");
-  expand(480);
+  expand();
   arrival();
 })();
