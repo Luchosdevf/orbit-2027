@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030305">
+  <title>Orbit · Cuenta atrás para 2027</title>
+  <meta name="description" content="Cuenta atrás para el Año Nuevo 2027 en tu zona horaria. Una experiencia de Orbit.">
+  <link rel="icon" href="assets/orbit.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="orbit.js"></script>
+</head>
+<body>
+  <div class="space" aria-hidden="true">
+    <canvas id="stars"></canvas>
+    <div class="earth"></div>
+  </div>
+  <header>
+    <div class="brand"><img alt="" src="assets/orbit.svg" width="40" height="40">Orbit</div>
+    <div class="controls">
+      <button class="glass circle" type="button" id="sound" aria-label="Activar sonido" title="Activar sonido" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h3.6l4.8-4a.6.6 0 0 1 1 .5v13a.6.6 0 0 1-1 .5l-4.8-4H3Z" fill="currentColor" stroke-width="1.1"/>
+          <path class="off" d="m16.5 10 4 4m0-4-4 4"/>
+          <path class="on" d="M16 8.6a5.1 5.1 0 0 1 0 6.8m2.9-9.6a9 9 0 0 1 0 12.4"/>
+        </svg>
+      </button>
+      <button class="glass circle" type="button" id="full" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M4 9V6a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-6 0H6a2 2 0 0 1-2-2v-3"/>
+          <path class="on" d="M4 9h3a2 2 0 0 0 2-2V4m6 0v3a2 2 0 0 0 2 2h3m0 6h-3a2 2 0 0 0-2 2v3m-6 0v-3a2 2 0 0 0-2-2H4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr">Cuenta atrás para el Año Nuevo 2027</h1>
+    <div class="stage">
+      <div class="year" aria-hidden="true">
+        <div class="orbit">
+          <svg viewBox="0 0 800 150">
+            <defs>
+              <linearGradient id="shine">
+                <stop stop-color="white" stop-opacity=".94"/>
+                <stop offset=".23" stop-color="#c8d1de" stop-opacity=".33"/>
+                <stop offset=".48" stop-color="#c8d1de" stop-opacity=".08"/>
+                <stop offset=".74" stop-color="#c8d1de" stop-opacity=".36"/>
+                <stop offset="1" stop-color="white"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="400" cy="75" rx="398" ry="73" stroke="url(#shine)" stroke-width="1.15"/>
+          </svg>
+          <img class="moon near" src="assets/orb.webp" alt="">
+          <img class="moon far" src="assets/orb.webp" alt="">
+          <i class="spark first"></i><i class="spark last"></i>
+        </div>
+        <div class="figures">
+          <img src="assets/two.webp" alt="">
+          <img src="assets/zero.webp" alt="">
+          <img src="assets/second.webp" alt="">
+          <img src="assets/seven.webp" alt="">
+        </div>
+        <div id="drops"></div>
+        <div class="orbit front">
+          <svg viewBox="0 0 800 150">
+            <path d="M2 75A398 73 0 0 0 798 75" stroke="url(#shine)" stroke-width="1.15"/>
+          </svg>
+        </div>
+        <i class="spark glint"></i>
+      </div>
+      <div class="island glass">
+        <div id="countdown" role="timer" aria-live="off">
+          <div class="unit"><span class="digits"></span><span>Días</span></div>
+          <i class="colon" aria-hidden="true"></i>
+          <div class="unit"><span class="digits"></span><span>Horas</span></div>
+          <i class="colon" aria-hidden="true"></i>
+          <div class="unit"><span class="digits"></span><span>Minutos</span></div>
+          <i class="colon" aria-hidden="true"></i>
+          <div class="unit"><span class="digits"></span><span>Segundos</span></div>
+        </div>
+        <button id="celebrate" type="button" hidden>
+          <span>¡Feliz Año Nuevo!</span>
+          <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1.6 7M4 4v6h6"/></svg>Revivir los últimos 10 segundos</small>
+        </button>
+        <button id="cancel" type="button" hidden>Salir de la repetición</button>
+      </div>
+      <span id="status" class="sr" role="status"></span>
+    </div>
+  </main>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <footer>
+    <button id="zone" class="glass" type="button" aria-haspopup="dialog" aria-controls="zones" title="Cambiar zona horaria">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.4 12h19.2"/></svg>
+      <span id="city">Hora local</span><span id="offset"></span>
+      <svg viewBox="0 0 24 24" class="chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </footer>
+  <dialog id="zones" aria-labelledby="zone-title">
+    <div class="picker">
+      <div class="heading">
+        <h2 id="zone-title">Zona horaria</h2>
+        <button type="button" class="circle" id="close" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="query" type="search" autocomplete="off" aria-label="Buscar ciudad" placeholder="Buscar ciudad" autofocus>
+      </label>
+      <div id="choices"></div>
+    </div>
+  </dialog>
+  <noscript>Activa JavaScript para ver la cuenta atrás de Orbit.</noscript>
+</body>
+</html>
