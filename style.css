@@ -75,7 +75,6 @@ main {display:grid;place-items:center;padding-bottom:11vh;padding-bottom:11dvh}
 }
 .figures {display:flex;position:absolute;inset:0}
 .figures img {width:25%;height:100%;object-fit:contain}
-#drops img {position:absolute;width:10%;left:45%;top:34%;opacity:0}
 .orbit {position:absolute;left:-21%;top:50%;width:142%;aspect-ratio:800/150;transform:translateY(-50%) rotate(-13deg)}
 .orbit svg {width:100%;height:100%;display:block;overflow:visible;stroke:none}
 .front {opacity:.72;mix-blend-mode:screen}
