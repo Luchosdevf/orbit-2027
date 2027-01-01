@@ -192,7 +192,7 @@
     dialog.close();
     clearBurst();
     selectZone(row.dataset.zone);
-    expand();
+    enterCountdown();
   };
   function setButton(button,active,label) {
     button.setAttribute("aria-pressed",String(active));
@@ -343,7 +343,7 @@
   const island = $(".island");
   const shell = $(".shell");
   function stopEntrance() {
-    for (const node of [island,shell,...timer.children]) {
+    for (const node of [island,shell,greeting,...timer.children]) {
       node.getAnimations().forEach(animation => animation.cancel());
     }
   }
@@ -353,24 +353,31 @@
     // Keep the glass rim round and the digits at their final width throughout.
     const inset = 50*(1-shell.offsetHeight/island.offsetWidth);
     // Sample one continuous spring so the rim never stops between growth and settling.
-    const opening = Array.from({length:101},(_,n) => {
-      const t = n/100;
-      const width = .54*damped(t)+.46*phase(t,0,.76);
-      const scale = .42+.58*damped(t/.65);
+    const opening = Array.from({length:181},(_,n) => {
+      const t = n/180;
+      const width = .12*damped(t)+.88*phase(t,0,.96);
+      const scale = .48+.52*phase(t,-.08,.63);
       return {
         inset:`0 ${inset*(1-width)}%`,
         transform:`scale(${scale})`,
-        opacity:.35+.65*phase(t,0,.36)
+        opacity:.55+.45*phase(t,0,.32)
       };
     });
-    shell.animate(opening,{duration:1420});
+    shell.animate(opening,{duration:2950});
+    if (timer.hidden) {
+      greeting.animate([
+        {opacity:0,transform:"translateY(8%)",filter:"blur(5px)"},
+        {opacity:1,transform:"none",filter:"blur(0)"}
+      ],{duration:1450,delay:1660,easing:liquid,fill:"backwards"});
+      return;
+    }
     // Animate the wrappers so the live DigitText transitions stay independent.
     [...timer.children].forEach((node,i) => {
       const separator=node.classList.contains("colon");
       node.animate([
         {opacity:0,transform:separator?"scale(.75)":"translateY(15%)",filter:"blur(4px)"},
         {opacity:1,transform:"none",filter:"blur(0)"}
-      ],{duration:740,delay:640+i*55,easing:"cubic-bezier(.27,.06,.18,1)",fill:"backwards"});
+      ],{duration:1380,delay:1620+i*105,easing:liquid,fill:"backwards"});
     });
   }
   function expand() {
@@ -389,7 +396,7 @@
     status.textContent = "Repetición de los últimos diez segundos.";
     refresh();
     cancel.focus({preventScroll:true});
-    enterCountdown();
+    expand();
   };
   cancel.onclick = () => {
     stopEntrance();
@@ -505,7 +512,6 @@
   reduced.addEventListener("change",() => {clearBurst();stopEntrance();});
   window.addEventListener("pageshow",refresh);
   selectZone("");
-  if (timer.hidden) expand();
-  else enterCountdown();
+  enterCountdown();
   arrival();
 })();

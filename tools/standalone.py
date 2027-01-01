@@ -9,7 +9,7 @@ css = (root / "style.css").read_text()
 js = (root / "orbit.js").read_text()
 license = (root / "assets/Inter-OFL.txt").read_text()
 page = page.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}</style>")
-page = page.replace('  <script defer src="orbit.js"></script>\n', "")
+page = page.replace('  <script defer src="orbit.js?v=slow2"></script>\n', "")
 page = page.replace("</body>", f"<script>\n{js}</script>\n</body>")
 page = page.replace("</head>", f'<script type="text/plain" id="inter-license">{license}</script>\n</head>')
 media = {".svg":"image/svg+xml", ".woff2":"font/woff2", ".webp":"image/webp"}
