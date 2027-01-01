@@ -352,23 +352,22 @@
     if (reduced.matches) return;
     // Keep the glass rim round and the digits at their final width throughout.
     const inset = 50*(1-shell.offsetHeight/island.offsetWidth);
-    // Sample one continuous spring so the rim never stops between growth and settling.
-    const opening = Array.from({length:181},(_,n) => {
-      const t = n/180;
-      const width = .12*damped(t)+.88*phase(t,0,.96);
-      const scale = .48+.52*phase(t,-.08,.63);
-      return {
-        inset:`0 ${inset*(1-width)}%`,
-        transform:`scale(${scale})`,
-        opacity:.55+.45*phase(t,0,.32)
-      };
-    });
-    shell.animate(opening,{duration:2950});
+    // The drop gains volume first; the wider sweep has a longer braking phase.
+    shell.animate([
+      {transform:"scale(.44)",opacity:.5},
+      {transform:"scale(1)",opacity:1}
+    ],{duration:840,easing:"cubic-bezier(.2,.65,.26,1)"});
+    shell.animate([
+      {inset:`0 ${inset}%`,easing:"cubic-bezier(.52,.015,.23,1)"},
+      {inset:"0 -0.42%",offset:.86,easing:liquid},
+      {inset:"0 0%"}
+    ],{duration:1960});
+    const reveal = "cubic-bezier(.25,.08,.16,1)";
     if (timer.hidden) {
       greeting.animate([
         {opacity:0,transform:"translateY(8%)",filter:"blur(5px)"},
         {opacity:1,transform:"none",filter:"blur(0)"}
-      ],{duration:1450,delay:1660,easing:liquid,fill:"backwards"});
+      ],{duration:1010,delay:880,easing:reveal,fill:"backwards"});
       return;
     }
     // Animate the wrappers so the live DigitText transitions stay independent.
@@ -377,7 +376,7 @@
       node.animate([
         {opacity:0,transform:separator?"scale(.75)":"translateY(15%)",filter:"blur(4px)"},
         {opacity:1,transform:"none",filter:"blur(0)"}
-      ],{duration:1380,delay:1620+i*105,easing:liquid,fill:"backwards"});
+      ],{duration:970,delay:885+i*74,easing:reveal,fill:"backwards"});
     });
   }
   function expand() {
