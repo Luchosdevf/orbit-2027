@@ -368,13 +368,14 @@
     if (reduced.matches || !island.animate) return;
     document.querySelectorAll(".figures img").forEach((figure,i) => {
       figure.animate([
-        {opacity:0,transform:"translateY(-115%) scale(.97,1.04)",filter:"blur(7px)",
-          easing:"cubic-bezier(.3,0,.64,.45)"},
-        {offset:.3,opacity:.85,transform:"translateY(-62%) scale(.96,1.07)",filter:"blur(9px)",
-          easing:"cubic-bezier(.23,.55,.37,1)"},
-        {offset:.76,opacity:1,transform:"translateY(1.5%) scale(1.025,.97)",filter:"blur(0)",easing:liquid},
-        {opacity:1,transform:"translateY(0) scale(1)",filter:"blur(0)"}
-      ],{duration:840,delay:80+i*95,fill:"backwards"});
+        {opacity:0,transform:"translateY(-125%)",filter:"blur(0)",
+          easing:"cubic-bezier(.33,0,.67,.34)"},
+        {offset:.32,opacity:1,transform:"translateY(-105%)",filter:"blur(1.5px)",
+          easing:"cubic-bezier(.33,.21,.67,.55)"},
+        {offset:.73,opacity:1,transform:"translateY(-24%)",filter:"blur(4px)",
+          easing:"cubic-bezier(.22,.67,.46,1)"},
+        {opacity:1,transform:"translateY(0)",filter:"blur(0)"}
+      ],{duration:760,delay:30+i*105,fill:"backwards"});
     });
     $(".year").animate([{opacity:0},{opacity:1}],{duration:410,easing:liquid});
     expand(480);
