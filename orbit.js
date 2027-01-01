@@ -352,21 +352,25 @@
     if (reduced.matches) return;
     // Keep the glass rim round and the digits at their final width throughout.
     const inset = 50*(1-shell.offsetHeight/island.offsetWidth);
-    shell.animate([
-      {inset:`0 ${inset}%`,transform:"scale(.34)",opacity:.35,easing:"cubic-bezier(.3,0,.6,1)"},
-      {inset:`0 ${inset-2}%`,transform:"scale(.81,.88)",opacity:1,offset:.19,
-        easing:"cubic-bezier(.26,.08,.18,1)"},
-      {inset:"0 -0.45%",transform:"scale(1,1.008)",opacity:1,offset:.79,easing:liquid},
-      {inset:"0 0%",transform:"scale(1)",opacity:1}
-    ],{duration:710});
+    // Sample one continuous spring so the rim never stops between growth and settling.
+    const opening = Array.from({length:101},(_,n) => {
+      const t = n/100;
+      const width = .54*damped(t)+.46*phase(t,0,.76);
+      const scale = .42+.58*damped(t/.65);
+      return {
+        inset:`0 ${inset*(1-width)}%`,
+        transform:`scale(${scale})`,
+        opacity:.35+.65*phase(t,0,.36)
+      };
+    });
+    shell.animate(opening,{duration:1420});
     // Animate the wrappers so the live DigitText transitions stay independent.
     [...timer.children].forEach((node,i) => {
       const separator=node.classList.contains("colon");
       node.animate([
-        {opacity:0,transform:separator?"scale(.5)":"translateY(24%)",filter:"blur(5px)"},
-        {opacity:1,transform:separator?"scale(1)":"translateY(-1%)",filter:"blur(0)",offset:.8},
+        {opacity:0,transform:separator?"scale(.75)":"translateY(15%)",filter:"blur(4px)"},
         {opacity:1,transform:"none",filter:"blur(0)"}
-      ],{duration:420,delay:285+i*39,easing:"cubic-bezier(.22,.72,.26,1)",fill:"backwards"});
+      ],{duration:740,delay:640+i*55,easing:"cubic-bezier(.27,.06,.18,1)",fill:"backwards"});
     });
   }
   function expand() {
