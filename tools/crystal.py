@@ -68,10 +68,13 @@ def render(name, path, radius, index):
     alpha = np.clip((d-.465)*20+.5,0,1)
     pixels = np.dstack((rgb,alpha))
     im=Image.fromarray(np.uint8(np.clip(pixels,0,1)*255))
+    if name is None:
+        return im.resize((204,258),Image.Resampling.LANCZOS)
     im=im.resize((width*3,height*3),Image.Resampling.LANCZOS)
     if name=="orb":im=im.crop((42,96,366,420))
     im.save(out/f"{name}.webp",quality=96,method=6)
 
-for i,(name,stroke) in enumerate([("two",two),("zero",zero),("second",two),("seven",seven)]):
-    render(name,stroke,18.8,i)
-render("orb",[(62,80)],50,1)
+if __name__ == "__main__":
+    for i,(name,stroke) in enumerate([("two",two),("zero",zero),("second",two),("seven",seven)]):
+        render(name,stroke,18.8,i)
+    render("orb",[(62,80)],50,1)

@@ -364,21 +364,84 @@
     previous = null;
     refresh();
   };
-  function arrival() {
+  // OrbitEntrance.kt: sample the original clock only through word formation.
+  const clamp = u => Math.min(1,Math.max(0,u));
+  function phase(t,a,b) {
+    const u = clamp((t-a)/(b-a));
+    return u*u*(3-2*u);
+  }
+  function damped(u) {
+    if (u<=0 || u>=1) return clamp(u);
+    const x = 9*(u<.28 ? u*u/.56 : u-.14);
+    return 1-Math.exp(-.77*x)*(Math.cos(.64*x)+.77/.64*Math.sin(.64*x))*(1-phase(u,.76,1));
+  }
+  function formation(t,i) {
+    const lag = i*.012;
+    const p = clamp((t-.222-lag)/.265);
+    const wave = Math.sin(Math.PI*p)**2;
+    const angle = p*5.5-i*1.12;
+    const shear = .118*wave*Math.cos(angle+.65);
+    // Redirect glassDrop's home spring vertically. Measure strain in cap heights.
+    const drop = time => 1.25*(damped((time-.16-i*.009)/.344)-1);
+    const trail = Math.abs(drop(t)-drop(t-.022));
+    const stretch = 1+.24*trail/(.36+trail);
+    const x = .067*wave*Math.cos(angle);
+    const y = drop(t)+.135*wave*Math.sin(angle);
+    return {
+      transform:`translate(${x*172/136*100}%,${y*100}%) matrix(${1/stretch},0,${shear},${stretch/(1+.5*shear)},0,0)`,
+      filter:`blur(${trail*9}px)`,
+      frame:Math.round(47*clamp((t-.278-lag)/.209))
+    };
+  }
+  async function arrival() {
     if (reduced.matches || !island.animate) return;
-    document.querySelectorAll(".figures img").forEach((figure,i) => {
-      figure.animate([
-        {opacity:0,transform:"translateY(-125%)",filter:"blur(0)",
-          easing:"cubic-bezier(.33,0,.67,.34)"},
-        {offset:.32,opacity:1,transform:"translateY(-105%)",filter:"blur(1.5px)",
-          easing:"cubic-bezier(.33,.21,.67,.55)"},
-        {offset:.73,opacity:1,transform:"translateY(-24%)",filter:"blur(4px)",
-          easing:"cubic-bezier(.22,.67,.46,1)"},
-        {opacity:1,transform:"translateY(0)",filter:"blur(0)"}
-      ],{duration:760,delay:30+i*105,fill:"backwards"});
+    const figures = $(".figures");
+    const sheet = new Image();
+    sheet.src = "assets/formation.webp";
+    figures.style.visibility = "hidden";
+    // Never block the countdown waiting for the optional glass frames.
+    let limit;
+    try {
+      await Promise.race([sheet.decode(),new Promise(resolve => {limit=setTimeout(resolve,1200);})]);
+    } catch { return; }
+    finally {clearTimeout(limit); figures.style.visibility = "";}
+    if (!sheet.naturalWidth || reduced.matches || document.hidden) return;
+    const layers = [...figures.querySelectorAll("img")].map((image,i) => {
+      const layer = document.createElement("canvas");
+      layer.width=204;
+      layer.height=258;
+      layer.style.cssText=`left:${i*25}%;width:25%`;
+      figures.append(layer);
+      image.style.opacity="0";
+      return {image,layer,ctx:layer.getContext("2d"),last:-1};
     });
-    $(".year").animate([{opacity:0},{opacity:1}],{duration:410,easing:liquid});
-    expand(480);
+    const clock = figures.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1}],
+      {duration:4300*(.56-.135),easing:"cubic-bezier(.31,.16,.69,.84)"});
+    function draw() {
+      const progress = clock.effect.getComputedTiming().progress ?? 1;
+      const t = .135+progress*(.56-.135);
+      if (reduced.matches || progress>=1) {
+        clock.cancel();
+        for (const {image,layer} of layers) {layer.remove(); image.style.opacity="";}
+        return;
+      }
+      layers.forEach((item,i) => {
+        const {frame,transform,filter} = formation(t,i);
+        const {ctx,layer,image} = item;
+        if (frame!==item.last) {
+          ctx.clearRect(0,0,204,258);
+          ctx.drawImage(sheet,frame%12*204,(i*4+Math.floor(frame/12))*258,204,258,0,0,204,258);
+          item.last=frame;
+        }
+        layer.style.transform=transform;
+        layer.style.filter=filter;
+        const handoff=phase(t,.49+i*.012,.52+i*.012);
+        image.style.opacity=clamp(handoff*2);
+        layer.style.opacity=clamp(2-handoff*2);
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
   }
   new ResizeObserver(starfield).observe(stars);
   window.addEventListener("resize",clearBurst);
@@ -389,5 +452,6 @@
   reduced.addEventListener("change",clearBurst);
   window.addEventListener("pageshow",refresh);
   selectZone("");
+  expand(480);
   arrival();
 })();
